@@ -147,8 +147,8 @@ export default function CalendarView({ onShowToast }) {
               >
                 <div className="font-bold text-lg text-gray-900 mb-2">{date.getDate()}</div>
                 {hasLeaves && (
-                  <div className="text-xs font-semibold text-red-700 line-clamp-2">
-                    {leaves.join(', ')}
+                  <div className="text-[10px] font-bold text-red-700 leading-tight">
+                    {leaves.map(l => `${l.name} (${l.type})`).join(', ')}
                   </div>
                 )}
               </div>

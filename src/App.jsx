@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import Login from './components/Login';
 import Navbar from './components/Navbar';
 import CalendarView from './components/CalendarView';
+import ExportModal from './components/ExportModal';
+import Toast from './components/Toast';
 import { clearAllData } from './utils/storage';
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [username, setUsername] = useState('');
-  const [toast, setToast] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   useEffect(() => {
     // Check if user is already logged in
@@ -41,8 +44,12 @@ export default function App() {
   };
 
   const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    const id = Date.now();
+    setToasts(prev => [...prev, { id, message, type }]);
+  };
+
+  const removeToast = (id) => {
+    setToasts(prev => prev.filter(t => t.id !== id));
   };
 
   if (!isLoggedIn) {
@@ -55,17 +62,29 @@ export default function App() {
         username={username}
         onLogout={handleLogout}
         onClearData={handleClearData}
+        onExport={() => setIsExportModalOpen(true)}
       />
       
       <div className="flex-1 overflow-hidden p-6">
         <CalendarView onShowToast={showToast} />
       </div>
 
-      {/* Toast Notification */}
-      {toast && (
-        <div className={`toast ${toast.type}`}>
-          <p className="font-semibold text-gray-900">{toast.message}</p>
-        </div>
+      {/* Toast Container */}
+      <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3">
+        {toasts.map(t => (
+          <Toast 
+            key={t.id}
+            {...t}
+            onClose={removeToast}
+          />
+        ))}
+      </div>
+
+      {isExportModalOpen && (
+        <ExportModal 
+          onClose={() => setIsExportModalOpen(false)} 
+          onShowToast={showToast}
+        />
       )}
     </div>
   );

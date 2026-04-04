@@ -3,7 +3,17 @@ const LEAVE_DATA_KEY = 'leaveTrackerData';
 export const getLeaveData = () => {
   try {
     const data = localStorage.getItem(LEAVE_DATA_KEY);
-    return data ? JSON.parse(data) : {};
+    if (!data) return {};
+    
+    const parsedData = JSON.parse(data);
+    // Migrate all dates to use object format
+    const migratedData = {};
+    Object.keys(parsedData).forEach(dateStr => {
+      migratedData[dateStr] = parsedData[dateStr].map(l => 
+        typeof l === 'string' ? { name: l, type: 'CL' } : l
+      );
+    });
+    return migratedData;
   } catch (error) {
     console.error('Error reading leave data:', error);
     return {};
@@ -25,7 +35,7 @@ const formatDate = (date) => {
   return `${year}-${month}-${day}`;
 };
 
-export const addLeave = (date, name) => {
+export const addLeave = (date, name, type = 'CL') => {
   const data = getLeaveData();
   const dateStr = formatDate(date);
   
@@ -33,8 +43,14 @@ export const addLeave = (date, name) => {
     data[dateStr] = [];
   }
   
-  if (!data[dateStr].includes(name)) {
-    data[dateStr].push(name);
+  const leaveIndex = data[dateStr].findIndex(l => 
+    typeof l === 'string' ? l === name : l.name === name
+  );
+  
+  if (leaveIndex !== -1) {
+    data[dateStr][leaveIndex] = { name, type };
+  } else {
+    data[dateStr].push({ name, type });
   }
   
   saveLeaveData(data);
@@ -46,7 +62,9 @@ export const removeLeave = (date, name) => {
   const dateStr = formatDate(date);
   
   if (data[dateStr]) {
-    data[dateStr] = data[dateStr].filter(n => n !== name);
+    data[dateStr] = data[dateStr].filter(l => 
+      typeof l === 'string' ? l !== name : l.name !== name
+    );
     if (data[dateStr].length === 0) {
       delete data[dateStr];
     }
@@ -67,5 +85,6 @@ export const clearAllData = () => {
 export const getLeaveForDate = (date) => {
   const data = getLeaveData();
   const dateStr = formatDate(date);
-  return data[dateStr] || [];
+  const leaves = data[dateStr] || [];
+  return leaves.map(l => typeof l === 'string' ? { name: l, type: 'CL' } : l);
 };

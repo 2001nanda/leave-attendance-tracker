@@ -1,7 +1,7 @@
 import React from 'react';
-import { LogOut, Trash2 } from 'lucide-react';
+import { LogOut, Trash2, FileDown } from 'lucide-react';
 
-export default function Navbar({ username, onLogout, onClearData }) {
+export default function Navbar({ username, onLogout, onClearData, onExport }) {
   const handleClearData = () => {
     if (window.confirm('Are you sure you want to clear all leave data? This action cannot be undone.')) {
       onClearData();
@@ -28,6 +28,16 @@ export default function Navbar({ username, onLogout, onClearData }) {
             <p className="text-sm font-semibold text-gray-900">Welcome</p>
             <p className="text-xs text-gray-500 capitalize">{username}</p>
           </div>
+
+          {/* Download Report Button */}
+          <button
+            onClick={onExport}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors font-medium text-sm"
+            title="Download Leave Report"
+          >
+            <FileDown className="w-4 h-4" />
+            <span>Download Report</span>
+          </button>
 
           {/* Clear Data Button */}
           <button
